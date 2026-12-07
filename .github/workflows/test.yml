@@ -19,3 +19,14 @@ jobs:
       setup-command-linux: sudo bash install-tenv.sh
   call-workflow-lint:
     uses: yukihiko-shinoda/reusable-workflow-invoke-lint-lint/.github/workflows/workflow.yml@0966c64de69c044585bbdca96980a8393c761829  # v1.0.0
+  # Single required status check for branch protection,
+  # so that matrix changes don't require updating the protection settings.
+  all-green:
+    if: always()
+    needs:
+      - call-workflow-test
+      - call-workflow-lint
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
