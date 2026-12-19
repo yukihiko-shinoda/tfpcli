@@ -12,7 +12,10 @@ REGEX_NO_DIFF_0_15_4 = r"No\schanges\.\sYour\sinfrastructure\smatches\sthe\sconf
 REGEX_EXISTS_DIFF = r"Terraform\sused\sthe\sselected\sproviders\sto\sgenerate\sthe\sfollowing\sexecution"
 REGEX_EXISTS_DIFF_OUTPUT = r"Changes\sto\sOutputs\:"
 REGEX_EXISTS_DIFF_0_13 = r"An\sexecution\splan\shas\sbeen\sgenerated\sand\sis\sshown\sbelow\."
-REGEX_FAILED = r"Setup\sfailed:\sFailed\ssetting\sup\sTerraform binary:\sFailed\spushing\sbinary\sto\senvironment:\sexit\sstatus\s125"
+REGEX_FAILED = (
+    r"Setup\sfailed:\sFailed\ssetting\sup\sTerraform binary:\s"
+    r"Failed\spushing\sbinary\sto\senvironment:\sexit\sstatus\s125"
+)
 
 
 class Splitter:
