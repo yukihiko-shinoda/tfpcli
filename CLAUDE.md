@@ -22,8 +22,8 @@ uv run invoke test.coverage     # With coverage report
 uv run pytest tests/test_cli.py::TestMain::test_forwards_numprocesses_option  # Single test
 
 # Linting
-uv run invoke lint              # Fast linters (xenon, ruff, bandit, dodgy, flake8, pydocstyle)
-uv run invoke lint.deep         # Deep linters (mypy, pylint, semgrep)
+uv run invoke lint              # Format code, then fast linters (ruff, bandit, dodgy, flake8)
+uv run invoke lint.deep         # Deep linters (mypy, pylint, and semgrep if installed)
 uv run invoke lint.<tool>       # Individual tool, e.g. uv run invoke lint.mypy
 
 # Formatting

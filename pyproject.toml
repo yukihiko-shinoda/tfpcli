@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 dev = [
-    "bump-my-version",
-    "invokelint[basic]>=0.19.0",
-    "pytest-mock",
-    "pyvelocity; python_version >= '3.9'",
+  "bump-my-version",
+  "invokelint[basic]>=0.19.0",
+  "pytest-mock",
+  "pyvelocity; python_version >= '3.9'",
 ]
 
 [project]
@@ -19,43 +19,43 @@ requires-python = ">=3.7"
 license = {file = "LICENSE"}
 keywords = ["tfp"]
 authors = [
-    {name = "Yukihiko Shinoda", email = "yuk.hik.future@gmail.com"},
+  {name = "Yukihiko Shinoda", email = "yuk.hik.future@gmail.com"},
 ]
 maintainers = [
-    {name = "Yukihiko Shinoda", email = "yuk.hik.future@gmail.com"},
+  {name = "Yukihiko Shinoda", email = "yuk.hik.future@gmail.com"},
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
-    # TFP runs as the `tfp` console script, not primarily as an importable library.
-    "Environment :: Console",
-    "Intended Audience :: Developers",
-    # Terraform workspace orchestration is typically operated by ops/DevOps roles.
-    "Intended Audience :: System Administrators",
-    "License :: OSI Approved :: MIT License",
-    "Natural Language :: English",
-    "Operating System :: OS Independent",
-    # Reflects the infrastructure-management domain Terraform operates in.
-    "Topic :: System :: Systems Administration",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Typing :: Typed",
+  "Development Status :: 4 - Beta",
+  # TFP runs as the `tfp` console script, not primarily as an importable library.
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  # Terraform workspace orchestration is typically operated by ops/DevOps roles.
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  # Reflects the infrastructure-management domain Terraform operates in.
+  "Topic :: System :: Systems Administration",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.7",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Typing :: Typed",
 ]
 dependencies = [
-    "click>=7.0",
-    "dataclasses-json",
-    "invoke",
-    "Jinja2",
-    "pytest",
-    "pytest-xdist",
-    "yamldataclassconfig",
+  "click>=7.0",
+  "dataclasses-json",
+  "invoke",
+  "Jinja2",
+  "pytest",
+  "pytest-xdist",
+  "yamldataclassconfig",
 ]
 
 [project.urls]
@@ -83,13 +83,13 @@ replace = 'version = "{new_version}"'
 
 [tool.coverage.report]
 exclude_also = [
-    # Assume `if TYPE_CHECKING: ... else: ...` block is covered · Issue #831 · nedbat/coveragepy
-    #   https://github.com/nedbat/coveragepy/issues/831#issuecomment-517778185
-    "if TYPE_CHECKING:",
-    # Pylint will detect instead:
-    # - abstract-method / W0223 - Pylint 2.17.0-dev0 documentation
-    #   https://pylint.readthedocs.io/en/latest/user_guide/messages/warning/abstract-method.html
-    "raise NotImplementedError",
+  # Assume `if TYPE_CHECKING: ... else: ...` block is covered · Issue #831 · nedbat/coveragepy
+  #   https://github.com/nedbat/coveragepy/issues/831#issuecomment-517778185
+  "if TYPE_CHECKING:",
+  # Pylint will detect instead:
+  # - abstract-method / W0223 - Pylint 2.17.0-dev0 documentation
+  #   https://pylint.readthedocs.io/en/latest/user_guide/messages/warning/abstract-method.html
+  "raise NotImplementedError",
 ]
 
 [tool.docformatter]
@@ -107,8 +107,8 @@ wrap-summaries = 119
 # This setting follows the Black documentation in case when we use flake8-bugbear:
 # - Using Black with other tools - Black 25.1.0 documentation
 #   https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#bugbear
-# Set max_line_length to account for B950's 10% allowance to maintain consistency with pyvelocity
-max_line_length = 108
+# B950 allows up to 10% over max_line_length, so 109 detects lines longer than 119, the line length of Ruff.
+max_line_length = 109
 extend_ignore = [
   # For compatibility with Black:
   # - Using Black with other tools - Black 25.1.0 documentation
@@ -121,6 +121,14 @@ extend_ignore = [
   # Cohesion may be in experimental.
   "H601",
 ]
+extend_select = [
+  # Opinionated warnings of flake8-bugbear, including B950, are disabled by default:
+  # - PyCQA/flake8-bugbear: How to enable opinionated warnings
+  #   https://github.com/PyCQA/flake8-bugbear#how-to-enable-opinionated-warnings
+  "B9",
+]
+# To run in the sandbox of Claude Code, which denies creating the Unix sockets that multiprocessing requires.
+jobs = 1
 statistics = true
 show_source = true
 exclude = [
@@ -132,14 +140,11 @@ strict = true
 
 [tool.pylint]
 disable = [
-    # We check line length by flake8-bugbear B950.
-    "line-too-long",
+  # We check line length by flake8-bugbear B950.
+  "line-too-long",
 ]
 [tool.pylint.basic]
 docstring-min-length = "7"
-
-[tool.pylint.format]
-max-line-length = 119
 
 [tool.pylint.options]
 # Since this rule against single responsibility principle.
@@ -161,11 +166,11 @@ signature-mutators = ["click.decorators.command"]
 
 [tool.pytest.ini_options]
 markers = [
-    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+  "slow: marks tests as slow (deselect with '-m \"not slow\"')",
 ]
 # To prevent pytest from collecting tests from the `tests` directory in the `tfp` package, which is not intended to be a test package.
 testpaths = [
-    "tests",
+  "tests",
 ]
 
 [tool.ruff]
@@ -173,44 +178,43 @@ line-length = 119
 
 [tool.ruff.lint]
 external = [
-    "DUO",  # dlint
-    "H",    # Openstack/hacking
+  # Rules of flake8-bugbear that are in preview in Ruff, so Ruff doesn't run them by default:
+  "B043",  # Do not call `delattr` with a constant attribute value
+  "B901",  # Using `yield` and `return {value}` in a generator function can lead to confusing behavior
+  "B903",  # Class could be dataclass or namedtuple
+  "B909",  # Mutation to loop iterable `{name}` during iteration
+  # Rule of flake8-bugbear that isn't implemented in Ruff:
+  "B950",  # Line too long
+  "DUO",  # dlint
+  "H",    # Openstack/hacking
 ]
 select = [
-    "ALL",
-    # Since compatible with PEP257, we can check docstring style by Ruff and don't need to consider about docstring style separately:
-    # - Should the first line of a Python function docstring be in imperative mood? (ruff / pydocstyle D401)
-    #   https://zenn.dev/y_shinoda/articles/pydocstyle-d401
-    "D401",    # First line should be in imperative mood
+  "ALL",
+  # Since compatible with PEP257, we can check docstring style by Ruff and don't need to consider about docstring style separately:
+  # - Should the first line of a Python function docstring be in imperative mood? (ruff / pydocstyle D401)
+  #   https://zenn.dev/y_shinoda/articles/pydocstyle-d401
+  "D401",    # First line should be in imperative mood
 ]
 ignore = [
-    # lint.pydocstyle
-    # Reason: Docstring may be missed since docstring-min-length is set.
-    "D101",    # Missing docstring in public class
-    "D102",    # Missing docstring in public method
-    "D103",    # Missing docstring in public function
-    "D105",    # Missing docstring in magic method
-    "D106",    # Missing docstring in public nested class
-    "D107",    # Missing docstring in __init__
-    # Reason: Google styleguide changes from `rather than imperative` to `or imperative` and PEP 257 says `prescribes as command`:
-    # - styleguide/pyguide.md at 3c5c895c68bfb108cd5d936937dc36e2dfbdbcc2 · google/styleguide
-    #   https://github.com/google/styleguide/blob/3c5c895c68bfb108cd5d936937dc36e2dfbdbcc2/pyguide.md?plain=1#L2072-L2077
-    # - Project import generated by Copybara. · google/styleguide@ec302b3
-    #   https://github.com/google/styleguide/commit/ec302b363edada1d696c476dcaf69f310755f823#diff-e1f2a5c0feebbf5a01e735ab87d79b4bec2e684f40a67d37d1b69ffa0397b60eL1985
-    # - PEP 257 – Docstring Conventions | peps.python.org
-    #   https://peps.python.org/pep-0257/#one-line-docstrings
-    "D401",    # First line should be in imperative mood
-    # Reason: First line may ends with function signature for expression.
-    "D402",    # First line should not be the function’s “signature”
-    # Reason: First line may ends with ":" for expression.
-    "D415",    # First line should end with a period, question mark, or exclamation point
-    # Reason: `Line too long` is checked by flake8-bugbear.
-    "E501",    # Line too long ({width} > {limit})
+  # lint.pydocstyle
+  # Reason: Docstring may be missed since docstring-min-length is set.
+  "D101",    # Missing docstring in public class
+  "D102",    # Missing docstring in public method
+  "D103",    # Missing docstring in public function
+  "D105",    # Missing docstring in magic method
+  "D106",    # Missing docstring in public nested class
+  "D107",    # Missing docstring in __init__
+  # Reason: First line may ends with function signature for expression.
+  "D402",    # First line should not be the function’s “signature”
+  # Reason: First line may ends with ":" for expression.
+  "D415",    # First line should end with a period, question mark, or exclamation point
+  # Reason: `Line too long` is checked by flake8-bugbear.
+  "E501",    # Line too long ({width} > {limit})
 ]
 unfixable = [
-    # When fix `return a and b != ""` as `return a and b`, mypy will report warning:
-    #   error: Incompatible return value type (got "Union[Literal[False], str]", expected "bool")  [return-value]
-    "PLC1901",
+  # When fix `return a and b != ""` as `return a and b`, mypy will report warning:
+  #   error: Incompatible return value type (got "Union[Literal[False], str]", expected "bool")  [return-value]
+  "PLC1901",
 ]
 
 [tool.ruff.lint.isort]
@@ -234,7 +238,7 @@ convention = "google"
 # is stale (last published for invoke 2.x) and, per PEP 561 resolution order, shadows invoke
 # 3.0.3's own accurate inline types, degrading mypy's view of invoke.run()/Result/Promise to Any.
 override-dependencies = [
-    "types-invoke; python_version < '0'",
+  "types-invoke; python_version < '0'",
 ]
 
 [tool.setuptools]

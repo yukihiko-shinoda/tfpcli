@@ -96,7 +96,8 @@ class Runner:
                 # notify when it has read them, so this waits for a fixed time. If it's too short, the plan may
                 # run against another environment, or fail with:
                 # E       AssertionError: Error:
-                # E         Error: HCP Terraform or Terraform Enterprise initialization required: please run "terraform init"
+                # E         Error: HCP Terraform or Terraform Enterprise initialization required:
+                # E         please run "terraform init"
                 # E
                 # E         Reason: HCP Terraform configuration block has changed.
                 # E
