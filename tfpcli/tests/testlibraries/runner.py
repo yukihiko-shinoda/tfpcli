@@ -16,9 +16,7 @@ from jinja2 import StrictUndefined
 from jinja2 import Template
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine
     from io import TextIOWrapper
-    from typing import Any
 
     from invoke.runners import Promise
     from invoke.runners import Result
@@ -71,9 +69,6 @@ class FileLock:
                 self.file.close()
             self.file = None
             self.FILE.unlink()
-
-    def __await__(self) -> Coroutine[Any, Any, None]:
-        return self.__aenter__()
 
     async def is_locked(self) -> bool:
         for _ in range(3):

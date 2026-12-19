@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import runpy
 import textwrap
 from typing import TYPE_CHECKING
 
@@ -41,6 +42,16 @@ _EXPECTED_REPORT_RAW = """\
 EXPECTED_REPORT = textwrap.dedent(_EXPECTED_REPORT_RAW)
 
 
+class TestSplitter:
+    """Tests for `tfpcli.report.Splitter`."""
+
+    def test_cut_returns_whole_log_when_no_keyword_matches(self, tmp_path: Path) -> None:
+        """A log without any known Terraform wording is kept, so unexpected errors stay visible."""
+        log_file = tmp_path / "dev.log"
+        log_file.write_text("\nError: Unsupported block type\n\n")
+        assert report.Splitter().cut(log_file) == "Error: Unsupported block type"
+
+
 class TestMain:
     """Tests for `tfpcli.report.main`."""
 
@@ -59,3 +70,18 @@ class TestMain:
         report.main()
 
         assert (tmp_path / "report.md").read_text() == EXPECTED_REPORT
+
+    def test_prefers_template_in_current_directory(self, plan_logs: Path) -> None:
+        (plan_logs / "dev.log").write_text(PLAN_LOG_NO_CHANGES)
+        (plan_logs.parent / "report.md.jinja").write_text("custom: {{ environments | join(',') }}")
+
+        report.main()
+
+        assert (plan_logs.parent / "report.md").read_text() == "custom: dev\n"
+
+    def test_runs_as_script(self, plan_logs: Path) -> None:
+        (plan_logs / "dev.log").write_text(PLAN_LOG_NO_CHANGES)
+
+        runpy.run_path(report.__file__, run_name="__main__")
+
+        assert "## dev" in (plan_logs.parent / "report.md").read_text()
