@@ -12,7 +12,7 @@ dev = [
 
 [project]
 name = "tfpcli"
-version = "0.1.0"
+version = "0.1.1"
 description = "Terraform parallel execution for each workspace."
 readme = "README.md"
 requires-python = ">=3.7"
@@ -72,7 +72,7 @@ tfp-report = "tfpcli.report:main"
 skips = ["tests/*", "tfpcli/tests/*"]
 
 [tool.bumpversion]
-current_version = "0.1.0"
+current_version = "0.1.1"
 commit = true
 tag = true
 
