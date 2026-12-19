@@ -61,12 +61,13 @@ tfp <project> -n 4
   project's `directory` / `command_select_environment` / `command_plan` as Jinja2 templates (per
   environment) and executes them via `invoke.run()`.
 - Because `terraform workspace select` mutates state shared across all pytest-xdist worker
-  *processes*, `Runner.execute()` serializes just that one step behind `FileLock`, an `fcntl.flock()`
-  wrapper keyed on `plan_logs/plan.lock`. The actual `plan` command still runs concurrently — this is
-  what gives TFP real parallelism without workspace corruption. `FileLock` polls the lock file's
-  existence rather than using `asyncio.Event`, since the synchronization is cross-process, not
-  cross-coroutine (see the comment in `runner.py` for why an `asyncio` primitive would silently break
-  this).
+  *processes*, `Runner.execute()` serializes that step and the start of `plan` (until it has read the
+  selected workspace, approximated by a fixed wait) behind `FileLock`, an `fcntl.flock()` wrapper on
+  `plan_logs/plan.lock`. The rest of `plan` still runs concurrently — this is what gives TFP real
+  parallelism without workspace corruption. The lock is the `flock()` itself, not the file's existence:
+  never delete `plan.lock`, or exclusion breaks. `FileLock` polls `flock()` rather than using
+  `asyncio.Event`, since the synchronization is cross-process, not cross-coroutine (see the comments in
+  `runner.py`).
 - `-n auto` (the CLI default) is resolved by `tfp` itself, not passed through to pytest-xdist
   verbatim: `Config.projects[project].numprocesses_auto()` in `tfpcli/config.py` computes
   `min(environment count, CPU count)`, so TFP never spawns more workers than there are environments to

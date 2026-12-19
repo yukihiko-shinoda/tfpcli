@@ -39,43 +39,33 @@ class FileLock:
 
     def __init__(self, text: str) -> None:
         self.text = text
-        self.file: TextIOWrapper | None = None
+        self.file: TextIOWrapper = self.FILE.open("w", encoding=self.ENCODING)
 
     async def __aenter__(self) -> None:
-        # Reason: This loop polls for release of an OS-level fcntl.flock() lock file created and removed
-        # by other pytest-xdist worker processes (see tfpcli/cli.py's -n/--numprocesses), not by a coroutine
-        # in this event loop. asyncio.Event only signals within a single process's event loop and cannot
-        # observe another process's flock/file-existence state, so switching to it would silently break
-        # cross-process locking:
+        # Reason: This loop polls for release of an OS-level fcntl.flock() held by other pytest-xdist worker
+        # processes (see tfpcli/cli.py's -n/--numprocesses), not by a coroutine in this event loop.
+        # asyncio.Event only signals within a single process's event loop and cannot observe another
+        # process's flock state, so switching to it would silently break cross-process locking:
         # - asyncio Synchronization Primitives
         #   https://docs.python.org/3/library/asyncio-sync.html
         # - Developing with asyncio
         #   https://docs.python.org/3/library/asyncio-dev.html
-        while not await self.lock():  # noqa: ASYNC110
+        while not self.lock():  # noqa: ASYNC110
             await asyncio.sleep(0.25)
 
-    async def lock(self) -> bool:
-        if await self.is_locked():
+    def lock(self) -> bool:
+        """Try to take the lock without blocking the event loop, and return whether it succeeded."""
+        try:
+            fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
             return False
-        self.file = self.FILE.open("w", encoding=self.ENCODING)
-        fcntl.flock(self.file, fcntl.LOCK_EX)
-        await asyncio.sleep(0.25)
         return True
 
     async def __aexit__(self, *args: object) -> None:
-        while await self.is_locked():
-            if self.file:
-                fcntl.flock(self.file, fcntl.LOCK_UN)
-                self.file.close()
-            self.file = None
-            self.FILE.unlink()
-
-    async def is_locked(self) -> bool:
-        for _ in range(3):
-            if self.FILE.exists():
-                return True
-            await asyncio.sleep(0.25)
-        return False
+        # The file must stay: flock() locks the inode, not the path. If it were deleted, a process waiting on
+        # the deleted inode and another one creating a new file could both hold "the" lock.
+        fcntl.flock(self.file, fcntl.LOCK_UN)
+        self.file.close()
 
 
 class Runner:
@@ -100,10 +90,11 @@ class Runner:
             async with FileLock(self.command_select_environment):
                 self.cd_and_run("tenv tf install")
                 self.cd_and_run(self.command_select_environment)
-                coroutine = self.cd_and_plan(self.command_plan)
-                # Requires at least 1 seconds, otherwise, lock won't work well:
-                # E           FileNotFoundError: [Errno 2] No such file or directory: 'plan_logs/plan.lock'
-                # or
+                promise = self.cd_and_plan(self.command_plan)
+                # The plan is already running here. Keep the lock until it has read the selected workspace and the
+                # backend configuration, otherwise, another worker may switch them under it. Terraform doesn't
+                # notify when it has read them, so this waits for a fixed time. If it's too short, the plan may
+                # run against another environment, or fail with:
                 # E       AssertionError: Error:
                 # E         Error: HCP Terraform or Terraform Enterprise initialization required: please run "terraform init"
                 # E
@@ -117,7 +108,6 @@ class Runner:
                 # E
                 # E         Terraform has not yet made changes to your existing configuration or state.
                 await asyncio.sleep(1.5)
-            promise = await coroutine
             return promise.join()
         except UnexpectedExit as error:
             return error.result
@@ -125,7 +115,7 @@ class Runner:
     def cd_and_run(self, command: str) -> Result:
         return run(f"cd {self.project_directory} && {command}", in_stream=False)
 
-    async def cd_and_plan(self, command: str) -> Promise:
+    def cd_and_plan(self, command: str) -> Promise:
         # invoke.run() is typed to always return Result, but passing asynchronous=True makes it
         # actually return a Promise (a Result subclass) at runtime; see invoke.runners.Runner.run.
         return cast("Promise", run(f"cd {self.project_directory} && {command}", in_stream=False, asynchronous=True))
